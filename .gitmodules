@@ -1,0 +1,3 @@
+[submodule "include/static"]
+	path = include/static
+	url = https://github.com/ccyng/static
