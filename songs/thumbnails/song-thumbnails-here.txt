@@ -1,7 +1,5 @@
 make sure the image file's name is the same as the song!
 
-ALSO IMAGES **MUST** BE 737x667
-
 example:
 
 GaybyKawaiSprite.ogg
