@@ -1,3 +1,6 @@
 [submodule "include/static"]
 	path = include/static
 	url = https://github.com/ccyng/static
+[submodule "include/drpc"]
+	path = include/drpc
+	url = https://github.com/discord/discord-rpc
