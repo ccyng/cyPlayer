@@ -49,6 +49,9 @@ namespace mp
         constexpr float kThumbAlpha[] = { 1.0f, 0.27f, 0.0f };
 
         constexpr float kTextX = 779.45f;
+        constexpr float kTextScale = 0.7f;
+        constexpr float kTitleBaseline = 118.0f;
+        constexpr float kArtistBaseline = 224.0f;
 
         std::string formatTime(float seconds)
         {
@@ -274,12 +277,12 @@ namespace mp
         float maxWidth = camera.GetX() + static_cast<float>(renderer.GetWidth()) / camera.GetZoom() - 15.0f - kTextX;
         if (songs.empty())
         {
-            alphabet.drawScrolling(renderer, "No songs found!", kTextX, 128.0f, maxWidth, marqueeTime);
+            alphabet.drawScrolling(renderer, "No songs found!", kTextX, kTitleBaseline, maxWidth, marqueeTime, kTextScale);
             return;
         }
 
         const Song& song = songs[static_cast<size_t>(selected)];
-        alphabet.drawScrolling(renderer, song.title, kTextX, 128.0f, maxWidth, marqueeTime);
-        alphabet.drawScrolling(renderer, song.artist, kTextX, 240.0f, maxWidth, marqueeTime);
+        alphabet.drawScrolling(renderer, song.title, kTextX, kTitleBaseline, maxWidth, marqueeTime, kTextScale);
+        alphabet.drawScrolling(renderer, song.artist, kTextX, kArtistBaseline, maxWidth, marqueeTime, kTextScale);
     }
 }

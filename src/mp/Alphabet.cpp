@@ -117,18 +117,19 @@ namespace mp
         }
     }
 
-    void Alphabet::drawScrolling(Render::Renderer& renderer, const std::string& text, float x, float baseline, float maxWidth, float time) const
+    void Alphabet::drawScrolling(Render::Renderer& renderer, const std::string& text, float x, float baseline, float maxWidth, float time, float scale) const
     {
-        float textWidth = width(text, 1.0f);
+        float textWidth = width(text, scale);
         if (textWidth <= maxWidth)
         {
-            draw(renderer, text, x, baseline, 1.0f, 1.0f);
+            draw(renderer, text, x, baseline, scale, scale);
             return;
         }
 
-        float cycle = textWidth + kScrollGap;
-        float offset = std::max(0.0f, std::fmod(time, kScrollPause + cycle / kScrollSpeed) - kScrollPause) * kScrollSpeed;
-        draw(renderer, text, x - offset, baseline, 1.0f, 1.0f, x, x + maxWidth);
-        draw(renderer, text, x - offset + cycle, baseline, 1.0f, 1.0f, x, x + maxWidth);
+        float cycle = textWidth + kScrollGap * scale;
+        float speed = kScrollSpeed * scale;
+        float offset = std::max(0.0f, std::fmod(time, kScrollPause + cycle / speed) - kScrollPause) * speed;
+        draw(renderer, text, x - offset, baseline, scale, scale, x, x + maxWidth);
+        draw(renderer, text, x - offset + cycle, baseline, scale, scale, x, x + maxWidth);
     }
 }
