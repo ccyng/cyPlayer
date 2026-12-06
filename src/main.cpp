@@ -6,9 +6,11 @@
 
 #include <GLFW/glfw3.h>
 
-int main()
+#include <filesystem>
+
+int main(int argc, char** argv)
 {
-    mp::cyPlayer game;
+    mp::cyPlayer game(argc > 0 ? std::filesystem::absolute(argv[0]).parent_path() : std::filesystem::current_path());
 
     double lastTime = glfwGetTime();
 
@@ -21,7 +23,7 @@ int main()
         float deltaTime = static_cast<float>(currentTime - lastTime);
         lastTime = currentTime;
 
-        game.renderer.BeginFrame(Render::Color{ 0.05f, 0.05f, 0.07f, 1.0f }, game.camera.GetX(), game.camera.GetY(), game.camera.GetZoom());
+        game.renderer.BeginFrame(Render::Color{ 0.83f, 0.83f, 0.83f, 1.0f }, game.camera.GetX(), game.camera.GetY(), game.camera.GetZoom());
         game.update(deltaTime);
         game.renderer.EndFrame();
     }
