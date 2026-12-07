@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <format>
 #include <fstream>
 #include <map>
 
@@ -133,6 +134,12 @@ namespace mp
             stb_vorbis_close(vorbis);
         }
 
+        bool isAudio(const fs::path& path)
+        {
+            std::string extension = Utils::StringTools::ToLower(path.extension().string());
+            return extension == ".mp3" || extension == ".ogg";
+        }
+
         std::string matchKey(const fs::path& path)
         {
             std::string key = Utils::StringTools::ToLower(path.stem().string());
@@ -155,11 +162,11 @@ namespace mp
         return thumbnail;
     }
 
-    std::vector<Song> loadSongs(const std::filesystem::path& directory)
+    std::vector<Song> loadFolder(const std::filesystem::path& folder, bool root)
     {
         std::error_code error;
         std::map<std::string, fs::path> thumbnails;
-        for (const auto& entry : fs::directory_iterator(directory / "songs" / "thumbnails", error))
+        for (const auto& entry : fs::directory_iterator(folder / "thumbnails", error))
         {
             if (entry.is_regular_file())
             {
@@ -167,11 +174,33 @@ namespace mp
             }
         }
 
+        std::vector<Song> folders;
         std::vector<Song> songs;
-        for (const auto& entry : fs::directory_iterator(directory / "songs", error))
+        for (const auto& entry : fs::directory_iterator(folder, error))
         {
-            std::string extension = Utils::StringTools::ToLower(entry.path().extension().string());
-            if (!entry.is_regular_file() || (extension != ".mp3" && extension != ".ogg"))
+            if (entry.is_directory() && entry.path().filename() != "thumbnails")
+            {
+                int count = 0;
+                for (const auto& file : fs::directory_iterator(entry.path(), error))
+                {
+                    count += file.is_regular_file() && isAudio(file.path()) ? 1 : 0;
+                }
+
+                Song playlist;
+                playlist.path = entry.path();
+                playlist.title = entry.path().filename().string();
+                playlist.artist = std::format("{} song{}", count, count == 1 ? "" : "s");
+                playlist.folder = true;
+                if (fs::exists(entry.path() / "thumbnail.png", error))
+                {
+                    playlist.thumbnailPath = entry.path() / "thumbnail.png";
+                }
+
+                folders.push_back(std::move(playlist));
+                continue;
+            }
+
+            if (!entry.is_regular_file() || !isAudio(entry.path()))
             {
                 continue;
             }
@@ -181,7 +210,7 @@ namespace mp
             song.title = entry.path().stem().string();
             song.artist = "Unknown";
 
-            if (extension == ".mp3")
+            if (Utils::StringTools::ToLower(entry.path().extension().string()) == ".mp3")
             {
                 readId3(song.path, song.title, song.artist);
             }
@@ -199,7 +228,30 @@ namespace mp
             songs.push_back(std::move(song));
         }
 
-        std::sort(songs.begin(), songs.end(), [](const Song& a, const Song& b) { return a.path.filename() < b.path.filename(); });
-        return songs;
+        auto byName = [](const Song& a, const Song& b) { return a.path.filename() < b.path.filename(); };
+        std::sort(folders.begin(), folders.end(), byName);
+        std::sort(songs.begin(), songs.end(), byName);
+
+        std::vector<Song> entries;
+        if (!root)
+        {
+            Song back;
+            back.path = folder.parent_path();
+            back.title = "Back";
+            back.folder = true;
+            entries.push_back(std::move(back));
+        }
+
+        for (Song& playlist : folders)
+        {
+            entries.push_back(std::move(playlist));
+        }
+
+        for (Song& song : songs)
+        {
+            entries.push_back(std::move(song));
+        }
+
+        return entries;
     }
 }

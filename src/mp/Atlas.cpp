@@ -30,6 +30,19 @@ namespace mp
         }
     }
 
+    Rect Atlas::getUV(const std::string& name) const
+    {
+        auto it = frames.find(name);
+        if (it == frames.end())
+        {
+            return Rect{};
+        }
+
+        float width = static_cast<float>(texture.GetWidth());
+        float height = static_cast<float>(texture.GetHeight());
+        return Rect{ it->second.x / width, it->second.y / height, it->second.w / width, it->second.h / height };
+    }
+
     void Atlas::draw(Render::Renderer& renderer, const Rect& frame, float x, float y, float w, float h) const
     {
         float width = static_cast<float>(texture.GetWidth());

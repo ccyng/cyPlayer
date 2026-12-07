@@ -11,6 +11,7 @@
 #include "Song.h"
 
 #include <filesystem>
+#include <random>
 #include <string>
 #include <vector>
 
@@ -24,12 +25,16 @@ namespace mp
         void update(float deltaTime) override;
 
     private:
+        void openFolder(const std::filesystem::path& folder);
         void select(int index);
+        void startFromView(int index);
+        void playQueue(int position);
+        void skip(int direction);
         void handleInput();
 
         void drawBackground(float deltaTime);
         void drawThumbnails();
-        void drawThumbnail(Song& song, float cx, float cy, float alpha);
+        void drawTilted(const Render::GLTexture* texture, const Rect& uv, float cx, float cy, float w, float h, const Render::Color& color);
         void drawControl(const std::string& name, float x, float y, float scale = 1.0f);
         void drawControls();
         void drawSongInfo();
@@ -37,13 +42,22 @@ namespace mp
         AudioPlayer audio;
         Atlas ui;
         Alphabet alphabet;
+        std::mt19937 random{ std::random_device{}() };
 
-        std::vector<Song> songs;
+        std::filesystem::path songsRoot;
+        std::filesystem::path currentFolder;
+        std::vector<Song> entries;
         int selected = 0;
-        int loaded = -1;
         float scroll = 0.0f;
+
+        std::vector<std::filesystem::path> queue;
+        int queuePosition = -1;
+        std::filesystem::path playingPath;
+
         float volume = 0.5f;
         bool playing = true;
+        bool looping = false;
+        bool shuffling = false;
         int dragging = 0;
         float backgroundTime = 0.0f;
         float marqueeTime = 0.0f;

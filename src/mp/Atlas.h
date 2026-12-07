@@ -19,6 +19,8 @@ namespace mp
         void load(const unsigned char* png, size_t pngSize, const unsigned char* json, size_t jsonSize);
 
         const std::map<std::string, Rect>& getFrames() const { return frames; }
+        const Render::GLTexture& getTexture() const { return texture; }
+        Rect getUV(const std::string& name) const;
 
         void draw(Render::Renderer& renderer, const Rect& frame, float x, float y, float w, float h) const;
         void draw(Render::Renderer& renderer, const std::string& name, float x, float y, float scale = 1.0f) const;

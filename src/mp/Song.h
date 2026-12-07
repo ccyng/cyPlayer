@@ -18,6 +18,7 @@ namespace mp
         std::filesystem::path thumbnailPath;
         std::string title;
         std::string artist;
+        bool folder = false;
 
         const Render::GLTexture& getThumbnail();
 
@@ -26,5 +27,5 @@ namespace mp
         bool thumbnailLoaded = false;
     };
 
-    std::vector<Song> loadSongs(const std::filesystem::path& directory);
+    std::vector<Song> loadFolder(const std::filesystem::path& folder, bool root);
 }
