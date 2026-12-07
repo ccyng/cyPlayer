@@ -8,6 +8,7 @@
 #include "Alphabet.h"
 #include "Atlas.h"
 #include "AudioPlayer.h"
+#include "Discord.h"
 #include "Song.h"
 
 #include <filesystem>
@@ -31,6 +32,7 @@ namespace mp
         void playQueue(int position);
         void skip(int direction);
         void handleInput();
+        void updatePresence();
 
         void drawBackground(float deltaTime);
         void drawThumbnails();
@@ -42,6 +44,7 @@ namespace mp
         AudioPlayer audio;
         Atlas ui;
         Alphabet alphabet;
+        Discord discord;
         std::mt19937 random{ std::random_device{}() };
 
         std::filesystem::path songsRoot;
@@ -50,7 +53,7 @@ namespace mp
         int selected = 0;
         float scroll = 0.0f;
 
-        std::vector<std::filesystem::path> queue;
+        std::vector<Track> queue;
         int queuePosition = -1;
         std::filesystem::path playingPath;
 
@@ -61,5 +64,9 @@ namespace mp
         int dragging = 0;
         float backgroundTime = 0.0f;
         float marqueeTime = 0.0f;
+
+        std::filesystem::path presencePath;
+        bool presencePlaying = false;
+        double presenceStart = 0.0;
     };
 }

@@ -12,12 +12,16 @@
 
 namespace mp
 {
-    struct Song
+    struct Track
     {
         std::filesystem::path path;
         std::filesystem::path thumbnailPath;
         std::string title;
         std::string artist;
+    };
+
+    struct Song : Track
+    {
         bool folder = false;
 
         const Render::GLTexture& getThumbnail();

@@ -18,6 +18,8 @@ add_executable(cyPlayer
     src/mp/Alphabet.cpp
     src/mp/Atlas.cpp
     src/mp/AudioPlayer.cpp
+    src/mp/Discord.cpp
+    src/mp/ImageHost.cpp
     src/mp/Song.cpp
     src/mp/Texture.cpp
     src/mp/cyPlayer.cpp

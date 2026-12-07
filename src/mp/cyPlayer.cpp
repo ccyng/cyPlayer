@@ -59,6 +59,7 @@ namespace mp
         constexpr float kArtistBaseline = 224.0f;
 
         const std::string kFolderSprite = "folderBase instance 10000";
+        const std::string kDiscordClientId = "1579179086499020823";
 
         float tiltScale(float t)
         {
@@ -102,6 +103,7 @@ namespace mp
 
         songsRoot = directory / "songs";
         openFolder(songsRoot);
+        discord.start(kDiscordClientId, songsRoot);
     }
 
     void cyPlayer::openFolder(const std::filesystem::path& folder)
@@ -164,7 +166,7 @@ namespace mp
                 position = static_cast<int>(queue.size());
             }
 
-            queue.push_back(entry.path);
+            queue.push_back(entry);
         }
 
         playQueue(position);
@@ -173,7 +175,7 @@ namespace mp
     void cyPlayer::playQueue(int position)
     {
         queuePosition = position;
-        playingPath = queue[static_cast<size_t>(position)];
+        playingPath = queue[static_cast<size_t>(position)].path;
         playing = true;
 
         if (audio.load(playingPath))
@@ -320,10 +322,29 @@ namespace mp
             looping ? audio.restart() : skip(1);
         }
 
+        updatePresence();
+
         drawBackground(deltaTime);
         drawThumbnails();
         drawControls();
         drawSongInfo();
+    }
+
+    void cyPlayer::updatePresence()
+    {
+        double start = glfwGetTime() - audio.getPosition();
+        bool unchanged = playingPath == presencePath && playing == presencePlaying && (!playing || std::abs(start - presenceStart) < 2.0);
+        if (dragging == 1 || queuePosition < 0 || unchanged)
+        {
+            return;
+        }
+
+        presencePath = playingPath;
+        presencePlaying = playing;
+        presenceStart = start;
+
+        const Track& track = queue[static_cast<size_t>(queuePosition)];
+        discord.setActivity(track, audio.getPosition(), audio.getLength(), playing);
     }
 
     void cyPlayer::drawBackground(float deltaTime)
